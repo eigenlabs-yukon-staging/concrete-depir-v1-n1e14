@@ -1,9 +1,10 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script: factored-client finite-difference two-server PIR with 4 KiB records (rules.md revision 6.4).
 
 Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
 proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
 gates of the query circuit that build_query constructs. small_case_test() evaluates that same circuit on every input
-at small parameters against a direct computation of what proof.md §4.3 says it computes.
+at small parameters against a direct computation of what proof.md §4.3 says it computes, and additionally verifies
+the factored reconstruction circuit and its exact closed-form gate count G_R on small parameters.
 
 Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 32768 copies.
     r = (D - 1) / 2,  V(m, r) = sum_{s <= r} C(m, s)
@@ -12,7 +13,7 @@ Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 3276
       S = w 2^m,  R = B = V(m, r),  U = w V(m, r),  GA = m,  GP = w Z(m, D),  Cq = m,  Ca = w V(m, r)
     client:
       GQ = Q(m, D)                                       (index unranking plus m XORs, §4.3; counted by build_query)
-      GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1)
+      GR = sum_{s=2..r} C(m, s) + w (3 V(m, r) - 2) + 3 (w - 1)
     errors: perfect correctness, perfect privacy.
 """
 from itertools import combinations
@@ -804,7 +805,98 @@ def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
             got_q2 = sum(((outs[m + p_i] >> idx_k) & 1) << p_i for p_i in range(m))
             assert got_q2 == (zv ^ got_v), ("q2", m, D, sv, zv)
             checked += 2 * m
+    checked += verify_factored_reconstruct_small()
     return checked
+
+def build_reconstruct_factored(m, D, w_rec):
+    """Factored reconstruction circuit of proof.md §4.4 for arbitrary power-of-two record width w_rec >= 2.
+    Inputs: v (m wires), c (log2(w_rec) wires), a1 (V(m, r) * w_rec wires), a2 (V(m, r) * w_rec wires).
+    Returns (circuit, v_wires, c_wires, a1_blocks, a2_blocks, out_wire)."""
+    r = (D - 1) // 2
+    assert w_rec >= 2 and (w_rec & (w_rec - 1)) == 0
+    c_bits = (w_rec - 1).bit_length()
+    c = Circuit()
+    v = [c.input() for _ in range(m)]
+    c_w = [c.input() for _ in range(c_bits)]
+    sets = [E for s in range(r + 1) for E in combinations(range(m), s)]
+    a1 = [[c.input() for _ in range(w_rec)] for _ in sets]
+    a2 = [[c.input() for _ in range(w_rec)] for _ in sets]
+    pi = {(): ONE}
+    for p in range(m):
+        pi[(p,)] = v[p]
+    for s in range(2, r + 1):
+        for E in combinations(range(m), s):
+            pi[E] = c.AND(pi[E[:-1]], v[E[-1]])
+    acc = [c.XOR(a1[0][b], a2[0][b]) for b in range(w_rec)]
+    for idx_e in range(1, len(sets)):
+        pe = pi[sets[idx_e]]
+        for b in range(w_rec):
+            d_b = c.XOR(a1[idx_e][b], a2[idx_e][b])
+            m_b = c.AND(pe, d_b)
+            acc[b] = c.XOR(acc[b], m_b)
+    # Multiplexer tree selecting bit c from acc[0..w_rec-1]
+    items = list(acc)
+    for lvl in range(c_bits):
+        items = [c.MUX(c_w[lvl], items[2 * j], items[2 * j + 1]) for j in range(len(items) // 2)]
+    return c, v, c_w, a1, a2, items[0]
+
+
+def verify_factored_reconstruct_small():
+    """Verify exact closed-form G_R formula and end-to-end correctness of factored reconstruction on small cases."""
+    checked = 0
+    for m, D, w_rec in [(6, 3, 2), (6, 3, 4), (7, 3, 2), (10, 5, 2)]:
+        r = (D - 1) // 2
+        v_cnt = V(m, r)
+        want_gr = sum(comb(m, s) for s in range(2, r + 1)) + w_rec * (3 * v_cnt - 2) + 3 * (w_rec - 1)
+        circ, v_w, c_w, a1_b, a2_b, out_w = build_reconstruct_factored(m, D, w_rec)
+        got_gr = circ.size([out_w])
+        assert got_gr == want_gr, ("GR_size", m, D, w_rec, got_gr, want_gr)
+        # End-to-end PIR simulation on deterministic database and multiple (S, c, z)
+        sets = [E for s in range(r + 1) for E in combinations(range(m), s)]
+        monoms = list(combinations(range(m), D))
+        h = 0x517CC1B727220A95 ^ (m << 16) ^ (D << 8) ^ w_rec
+        # Build w_rec copies of homogeneous degree-D polynomial via subset zeta transform
+        db = []
+        f_tables = []
+        for copy_idx in range(w_rec):
+            coeffs = []
+            tbl = [0] * (1 << m)
+            for T in monoms:
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                bit = (h >> 33) & 1
+                coeffs.append(bit)
+                tbl[sum(1 << p for p in T)] = bit
+            for p in range(m):
+                pb = 1 << p
+                for y in range(1 << m):
+                    if y & pb:
+                        tbl[y] ^= tbl[y ^ pb]
+            db.append(coeffs)
+            f_tables.append(tbl)
+        for trial in range(16):
+            h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+            s_rank = h % len(monoms)
+            h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+            c_idx = h % w_rec
+            h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+            z_val = h & ((1 << m) - 1)
+            S = monoms[s_rank]
+            v_bits = [1 if p in S else 0 for p in range(m)]
+            v_mask = sum(1 << p for p in S)
+            q1, q2 = z_val, z_val ^ v_mask
+            in_vals = list(v_bits) + bits_of(c_idx, len(c_w))
+            for E in sets:
+                em = sum(1 << p for p in E)
+                in_vals.extend(f_tables[b][q1 ^ em] for b in range(w_rec))
+            for E in sets:
+                em = sum(1 << p for p in E)
+                in_vals.extend(f_tables[b][q2 ^ em] for b in range(w_rec))
+            got_bit = circ.evaluate(in_vals, [out_w])[0]
+            want_bit = db[c_idx][s_rank]
+            assert got_bit == want_bit, ("e2e_reconstruct", m, D, w_rec, trial, got_bit, want_bit)
+            checked += 1
+    return checked
+
 
 # ----------------------------------------------------------------------------- the cost theorem (§5)
 def point(m, D, w=W):
@@ -813,8 +905,8 @@ def point(m, D, w=W):
     r = (D - 1) // 2
     v = V(m, r)
     server = dict(S=w * 2 ** m, R=v, B=v, U=w * v, GA=m, GP=w * Z(m, D), Cq=m, Ca=w * v)
-    GR = sum(comb(m, s) for s in range(2, r + 1)) + w * (4 * v - 3) + 3 * (w - 1)
-    return dict(family="finite-differences", variant="fd-table-4KiB", params=dict(m=m, D=D, k=w),
+    GR = sum(comb(m, s) for s in range(2, r + 1)) + w * (3 * v - 2) + 3 * (w - 1)
+    return dict(family="finite-differences", variant="fd-table-4KiB-factored-client", params=dict(m=m, D=D, k=w),
                 source_stated=True, n0=w * comb(m, D), servers=[dict(server), dict(server)],
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
 
