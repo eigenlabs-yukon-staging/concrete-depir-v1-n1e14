@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^14",
+  "title": "Balanced parity-split two-server PIR with 4 KiB records at n = 10^14",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For k = 1 and every integer k >= 3 (n0 = 2 * k * 32768 bits), the balanced parity-split two-server PIR scheme of proof.md is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,87 @@
         "size": "1e14",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "parity-split",
+          "variant": "parity-split-4KiB",
+          "params": "integer k = 1 or k >= 3, w = 32768, n0 = 2*k*w",
+          "costs_sha256": "2718618288add2cfecb8a9ef719ffe0ce421738b3c0373bde85f080b59e376e7",
           "headline_point": {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "P5",
+            "n0": "327680",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "1015808",
+              "2",
+              "2",
+              "65536",
+              "6",
+              "950272",
+              "8",
+              "65536"
             ],
             "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "1015808",
+              "2",
+              "2",
+              "65536",
+              "6",
+              "950272",
+              "8",
+              "65536"
             ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "13",
+            "gr": "264445",
+            "kc": "p",
+            "kp": "p"
+          },
+          "headline_point_y": {
+            "id": "P4",
+            "n0": "262144",
+            "s1": [
+              "491520",
+              "2",
+              "2",
+              "65536",
+              "4",
+              "425984",
+              "6",
+              "65536"
+            ],
+            "s2": [
+              "491520",
+              "2",
+              "2",
+              "65536",
+              "4",
+              "425984",
+              "6",
+              "65536"
+            ],
+            "gq": "9",
+            "gr": "264443",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "pad",
-            "x": "m41D11",
-            "y": "",
-            "a": "1",
-            "b": "1"
+            "kind": "direct_sum",
+            "x": "P5",
+            "y": "P4",
+            "a": "31140385",
+            "b": "342544246"
           },
           "exact_scores": {
-            "W": "28252241961",
-            "S": "72057594037927936",
-            "C": "28252241961",
-            "L": "113009841345",
-            "P": "862977452798115840"
+            "W": "24491352996510",
+            "S": "200000000000000",
+            "C": "24489795977230",
+            "L": "98819468210479",
+            "P": "375510204022784"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 28252241961 at n = 10^14 (pad of m41D11).",
+      "statement": "Server work W = 24491352996510 at n = 10^14 (direct_sum 31140385*P5 + 342544246*P4).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "24491352996510",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +103,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 72057594037927936 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server storage S = 200000000000000 bits at n = 10^14 (direct_sum 31140385*P5 + 342544246*P4).",
       "score": {
-        "numerator": "72057594037927936",
+        "numerator": "200000000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +114,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 28252241961 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server communication C = 24489795977230 bits at n = 10^14 (direct_sum 31140385*P5 + 342544246*P4).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "24489795977230",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +125,9 @@
       ]
     },
     {
-      "statement": "Client work L = 113009841345 gates at n = 10^14 (pad of m41D11).",
+      "statement": "Client work L = 98819468210479 gates at n = 10^14 (direct_sum 31140385*P5 + 342544246*P4).",
       "score": {
-        "numerator": "113009841345",
+        "numerator": "98819468210479",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +136,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 862977452798115840 units at n = 10^14 (pad of m41D11).",
+      "statement": "Preprocessing P = 375510204022784 units at n = 10^14 (direct_sum 31140385*P5 + 342544246*P4).",
       "score": {
-        "numerator": "862977452798115840",
+        "numerator": "375510204022784",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +151,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (verifying exact closed-form GP, GA, GQ, GR and end-to-end balanced parity-split PIR across k in {1, 3, 4, 5}) and emit native points and nominated direct sums for k = 14 in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +194,75 @@
         "k": 14,
         "pts": [
           {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "P5",
+            "n0": "327680",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "1015808",
+              "2",
+              "2",
+              "65536",
+              "6",
+              "950272",
+              "8",
+              "65536"
             ],
             "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "1015808",
+              "2",
+              "2",
+              "65536",
+              "6",
+              "950272",
+              "8",
+              "65536"
             ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "13",
+            "gr": "264445",
+            "kc": "p",
+            "kp": "p"
+          },
+          {
+            "id": "P4",
+            "n0": "262144",
+            "s1": [
+              "491520",
+              "2",
+              "2",
+              "65536",
+              "4",
+              "425984",
+              "6",
+              "65536"
+            ],
+            "s2": [
+              "491520",
+              "2",
+              "2",
+              "65536",
+              "4",
+              "425984",
+              "6",
+              "65536"
+            ],
+            "gq": "9",
+            "gr": "264443",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "pad",
-          "x": "m41D11",
-          "y": "",
-          "a": "1",
-          "b": "1"
+          "kind": "direct_sum",
+          "x": "P5",
+          "y": "P4",
+          "a": "31140385",
+          "b": "342544246"
         },
         "claimed_scores": {
-          "W": "28252241961",
-          "S": "72057594037927936",
-          "C": "28252241961",
-          "L": "113009841345",
-          "P": "862977452798115840"
+          "W": "24491352996510",
+          "S": "200000000000000",
+          "C": "24489795977230",
+          "L": "98819468210479",
+          "P": "375510204022784"
         }
       }
     }
