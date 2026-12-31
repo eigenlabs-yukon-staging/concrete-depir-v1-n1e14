@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^14",
+  "title": "F_3 Degree-2 Matching-Vector Two-Server PIR (dvir-gopi-f3-s8-pack5) at n = 10^14 (Global C record: 60,372 bits)",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Theorem (dvir-gopi-f3-s8-pack5: integer t >= 16 with t mod 5 in {0, 1}, w = 32768) of proof.md is perfectly correct (eps_c = 0) and perfectly private (eps_p = 0), its per-server quantities and client gate counts match proof.md and costs.py, and padding t216_pack5 to n = 10^14 achieves exact scores (W, S, C, L, P) = (23611959180988285, 103073959989495, 60372, 1335490, 103073959989495).",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e14",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "dvir-gopi-mv",
+          "variant": "dvir-gopi-f3-s8-pack5",
+          "params": "integer t >= 16 with t mod 5 in {0, 1} (so h_2 = C(t, 2) is divisible by 5 and B_5 = h_2 / 5 >= t), w = 32768",
+          "costs_sha256": "9aa60a379332a27a87b1e8d497796fc00940bf1cc3150a9253bdf8950c111d2d",
           "headline_point": {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "t216_pack5",
+            "n0": "103073959989495",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "103073959989495",
+              "3145567627",
+              "3145567627",
+              "103073959989495",
+              "23508885220986749",
+              "0",
+              "23220",
+              "37152"
             ],
             "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "103073959989495",
+              "3145567627",
+              "3145567627",
+              "103073959989495",
+              "23508885220986749",
+              "0",
+              "23220",
+              "37152"
             ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "136916",
+            "gr": "1198574",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
             "kind": "pad",
-            "x": "m41D11",
+            "x": "t216_pack5",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "28252241961",
-            "S": "72057594037927936",
-            "C": "28252241961",
-            "L": "113009841345",
-            "P": "862977452798115840"
+            "W": "23611959180988285",
+            "S": "103073959989495",
+            "C": "60372",
+            "L": "1335490",
+            "P": "103073959989495"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 28252241961 at n = 10^14 (pad of m41D11).",
+      "statement": "Server work W = 23611959180988285 at n = 10^14 (pad of t216_pack5).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "23611959180988285",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 72057594037927936 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server storage S = 103073959989495 bits at n = 10^14 (pad of t216_pack5).",
       "score": {
-        "numerator": "72057594037927936",
+        "numerator": "103073959989495",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 28252241961 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server communication C = 60372 bits at n = 10^14 (pad of t216_pack5).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "60372",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 113009841345 gates at n = 10^14 (pad of m41D11).",
+      "statement": "Client work L = 1335490 gates at n = 10^14 (pad of t216_pack5).",
       "score": {
-        "numerator": "113009841345",
+        "numerator": "1335490",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 862977452798115840 units at n = 10^14 (pad of m41D11).",
+      "statement": "Preprocessing P = 103073959989495 units at n = 10^14 (pad of t216_pack5).",
       "score": {
-        "numerator": "862977452798115840",
+        "numerator": "103073959989495",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (558,073 checks): Fourier joint-surjectivity bounds, exhaustive build_unrank across 12 small cases (17/17 headline branch coverage including Rule 5b and IV_CAP=9, invariants I1-I3), embedded bit-sliced full=True ODC audits on unpack5 (243), pack5 (243), add_mod3 (9), signed F3-eval (4), composed build_f3_query(16,8), build_f3_answer_pack5(11,3), build_f3_reconstruct_pack5(16), exhaustive wire-collision & ODC audits at (14,8),(15,8),(16,8), direct headline t=216 ALL-113,743-wire constructive witness certificate (0 constants and 0 equal/negated wire collisions across ALL 90,477 unranker gates, 47 index inputs, and 23,219 OR-pair gates), E2E 2-server PIR simulation at t=16,s=8, and emit t216_pack5 for k = 14.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 14,
         "pts": [
           {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "t216_pack5",
+            "n0": "103073959989495",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "103073959989495",
+              "3145567627",
+              "3145567627",
+              "103073959989495",
+              "23508885220986749",
+              "0",
+              "23220",
+              "37152"
             ],
             "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "103073959989495",
+              "3145567627",
+              "3145567627",
+              "103073959989495",
+              "23508885220986749",
+              "0",
+              "23220",
+              "37152"
             ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "136916",
+            "gr": "1198574",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
           "kind": "pad",
-          "x": "m41D11",
+          "x": "t216_pack5",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "28252241961",
-          "S": "72057594037927936",
-          "C": "28252241961",
-          "L": "113009841345",
-          "P": "862977452798115840"
+          "W": "23611959180988285",
+          "S": "103073959989495",
+          "C": "60372",
+          "L": "1335490",
+          "P": "103073959989495"
         }
       }
     }
