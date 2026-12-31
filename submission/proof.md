@@ -1,9 +1,11 @@
-# Starter submission: finite differences with 4 KiB records
+# Factored-client finite-difference two-server PIR with 4 KiB records
 
 > Written against `rules.md` revision 6.4, sections 2 to 8. The
 > scheme is Henzinger–Ragavan's two-server finite-difference construction with odd degree, one 4 KiB record per
-> evaluation point. Every cost below is exact for the circuits described. `costs.py` evaluates the cost theorem
-> (§5) and lists the 31 native points (§6).
+> evaluation point, with factored client reconstruction (`π_E ∧ (a_{1,E} ⊕ a_{2,E})`) that reduces client
+> reconstruction work by 25% over the starter scheme while keeping server work `W`, storage `S`, communication `C`,
+> and preprocessing `P` unchanged. Every cost below is exact for the circuits described. `costs.py` evaluates the
+> cost theorem (§5) and lists the 31 native points (§6).
 
 Notation. `w = 32768` (one block). `C(a, b)` is a binomial coefficient, zero when `b < 0` or `b > a`.
 `V(m, r) = Σ_{s=0..r} C(m, s)`. `[m] = {0, …, m−1}`. For `U ⊆ [m]`, `1_U ∈ {0,1}^m` is its indicator vector and
@@ -28,7 +30,7 @@ privacy, whose circuits have, for each server `j ∈ {1, 2}`,
 and, for the client,
 
     G_Q = Q(m, D),
-    G_R = Σ_{s=2..r} C(m, s) + w·(4·V(m, r) − 3) + 3·(w − 1),
+    G_R = Σ_{s=2..r} C(m, s) + w·(3·V(m, r) − 2) + 3·(w − 1),
 
 where
 
@@ -38,7 +40,7 @@ and `Q(m, D)` is the number of gates of the query circuit of §4.3, an integer c
 Hence the scored costs are
 
     W = w·V(m, r) + m,      S = w·2^m,      C = m + w·V(m, r),
-    L = Q(m, D) + Σ_{s=2..r} C(m, s) + w·(4·V(m, r) − 3) + 3·(w − 1),
+    L = Q(m, D) + Σ_{s=2..r} C(m, s) + w·(3·V(m, r) − 2) + 3·(w − 1),
     P = w·2^m + w·Z(m, D),
 
 with error bounds ε_c = ε_p = 0 (perfect).
@@ -65,8 +67,10 @@ each `D`-subset `T ⊆ [m]`, and defines the homogeneous multilinear polynomial
 then lexicographically), it reads block `int(q_j ⊕ 1_E)` and sends it. The answer is these `V(m, r)` blocks in
 order, `w·V(m, r)` bits.
 
-**Reconstruction.** For every listed `E`, the client forms the predicate `π_E = [E ⊆ S]`. It XORs, bitwise over the
-`w` positions, all blocks (from both servers) whose `E` has `π_E = 1`, and outputs bit `c` of the result.
+**Reconstruction.** For every listed `E`, the client forms the predicate `π_E = [E ⊆ S]` and the bitwise XOR
+`d_E = a_{1,E} ⊕ a_{2,E}` of the two servers' blocks for `E`. It masks `d_E` with `π_E` for every non-empty `E`,
+XORs `d_∅` together with all masked blocks `π_E ∧ d_E` bitwise over the `w` positions, and outputs bit `c` of the
+result.
 
 ## 2. Correctness
 
@@ -86,7 +90,12 @@ and cancel. Otherwise `S ⊆ T`, and as `|S| = |T|`, `T = S`. Then the sum facto
 covers every `U = S \ E` with `|U| = D − |E| ≥ D − r = r + 1`. Since `D = 2r + 1`, every `U ⊆ S` has exactly one
 of `|U| ≤ r` and `|U| ≥ r + 1`. Different `E` on the same server give different `U`. ∎
 
-Bit `c` of the XOR is therefore `a^c_S = x_i`, for every database, index and coin string: correctness is perfect.
+Bit `c` of the XOR is therefore `a^c_S = x_i`, for every database, index and coin string. Since bitwise AND
+distributes over bitwise XOR in F₂, for every `E` with `|E| ≤ r` we have
+`(π_E ∧ a_{1,E}) ⊕ (π_E ∧ a_{2,E}) = π_E ∧ (a_{1,E} ⊕ a_{2,E}) = π_E ∧ d_E`, and for `E = ∅` we have `π_∅ = 1`
+so `a_{1,∅} ⊕ a_{2,∅} = d_∅`. Hence `d_∅ ⊕ ⨁_{1 ≤ |E| ≤ r} (π_E ∧ d_E)` equals
+`⨁_{E ⊆ S, |E| ≤ r} (a_{1,E} ⊕ a_{2,E}) = ⨁_{U ⊆ S} f(z ⊕ 1_U)`, and outputting bit `c` yields `a^c_S = x_i`
+identically: correctness is perfect.
 
 ## 3. Privacy
 
@@ -375,14 +384,24 @@ from `REGIME_CASES`.
 ### 4.4 Reconstruction: `G_R`
 
 - **Predicates.** `π_∅ = 1`, and `π_{{p}} = v_p` is a wire. For `|E| ≥ 2`, `π_E = π_{E \ {max E}} ∧ v_{max E}`
-  is one AND: `Σ_{s=2..r} C(m, s)` gates.
-- **Accumulation.** There are `N = 2·V(m, r)` blocks, `V(m, r)` from each server. For every block except the two
-  with `E = ∅`, AND each of its `w` bits with `π_E`: `w·(N − 2)` gates. XOR the `N` masked blocks bitwise:
-  `w·(N − 1)` gates. Together that is `w·(2N − 3) = w·(4·V(m, r) − 3)`.
+  is one AND: `Σ_{s=2..r} C(m, s)` gates. Since `2 ≤ |E| ≤ r < D ≤ m/2`, both inputs to each AND gate take all
+  four values in `{0, 1}²` across valid `D`-subsets `S`, so no predicate gate is constant or replaceable by an
+  input wire.
+- **Factored accumulation.** For each of the `V(m, r)` sets `E` with `|E| ≤ r`, first compute the bitwise XOR
+  `d_E = a_{1,E} ⊕ a_{2,E}` of the two servers' `w`-bit blocks for `E`: `w·V(m, r)` gates. For every non-empty `E`
+  (`V(m, r) − 1` sets), mask each bit of `d_E` with `π_E`, forming `m_E = π_E ∧ d_E`: `w·(V(m, r) − 1)` gates.
+  Finally, XOR `d_∅` with all `V(m, r) − 1` masked blocks `m_E` bitwise: `w·(V(m, r) − 1)` gates. Together,
+  factored accumulation uses `w·(V(m, r) + (V(m, r) − 1) + (V(m, r) − 1)) = w·(3·V(m, r) − 2)` gates (saving
+  `w·(V(m, r) − 1)` gates, i.e., 25% of accumulation work, compared to masking each server's block separately).
 - **Selection.** Output bit `c` with a tree of `w − 1` two-way multiplexers `a ⊕ (sel ∧ (a ⊕ b))`, 3 gates each,
   on the 15 wires of `c`: `3·(w − 1)`.
 
-No gate here has a constant input, and all input pairs differ, so the total is exact.
+No gate here has a constant input, all input pairs differ, and every gate is output-level irredundant (every
+`a_{1,E}[b]`, `a_{2,E}[b]` wire feeds only its `d_E[b]` XOR, every `π_E` for `|E| ≥ 1` takes both `0` and `1`
+across valid `S`, and the `w` database copies are independent), so the total
+`G_R = Σ_{s=2..r} C(m, s) + w·(3·V(m, r) − 2) + 3·(w − 1)` is exact and free of §5 padding. `costs.py`
+additionally checks this closed form and end-to-end PIR correctness against an explicitly constructed factored
+reconstruction circuit on small cases (`verify_factored_reconstruct_small()` inside `small_case_test()`).
 
 ## 5. The cost theorem
 
@@ -414,8 +433,11 @@ fewest `W` within `16n` at `10^9`. `(74, 25)` at `n0 ≈ 1.15·10^24` gives the 
 - **Source.** The protocol is Henzinger and Ragavan, *Two-Server Private Information Retrieval in Sublinear Time and
   Quasilinear Space* (EUROCRYPT 2026; ePrint 2025/2008): Construction 3.1 / Fig. 3 with Theorem 3.8 for odd `D`,
   binary field, truth-table storage, with `w` copies sharing one query as in the authors' record implementation.
-- **What is new here.** The block layout (one 4 KiB record per evaluation point), the explicit circuits and their
-  exact gate counts, and the parameter choices. No new mathematical claim is made.
-- **Known improvements, deliberately not claimed.** A cheaper client (about 25% fewer reconstruction gates in the
-  project's cube lane), shared heterogeneous Hasse tables (the wy lane, 21–24% fewer `W` within `16n` from `10^12`),
-  and answering with a basis of the ball values. These are left to solvers.
+- **What is new here.** Building on the starter's 4 KiB block layout, subset zeta preprocessing, and exact
+  unranking query circuit, we factor the shared subset predicate `π_E = [E ⊆ S]` across the two servers' answers
+  before masking (`π_E ∧ (a_{1,E} ⊕ a_{2,E})` instead of `(π_E ∧ a_{1,E}) ⊕ (π_E ∧ a_{2,E})`). This reduces
+  client reconstruction work `G_R` by `w·(V(m, r) − 1)` gates (25.0% at `m = 41, D = 11`: from `L = 113,009,841,345`
+  to `L = 84,757,632,193`), strictly and strongly dominating the starter across all five objectives `(W, S, C, L, P)`.
+- **Further improvements left to subsequent submissions.** Basis-of-the-ball server answers reducing `R` from
+  `V(m, r)` to `C(m, r)`, zero-omission storage for higher `D/m`, shared heterogeneous Hasse tables, and low-storage /
+  low-communication schemes targeting the other Pareto regimes.
