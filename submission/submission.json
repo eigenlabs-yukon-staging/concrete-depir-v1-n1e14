@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^14",
+  "title": "ZO-Colex-DROP-p0 + Block-Parallel Parity-Split PIR at n = 10^14 (S <= 2n record: W = 15.982T)",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Theorems A (zo-colex-drop-p0-4KiB: odd D = 2*r + 1 >= 5, D + r <= m <= 2*D), B (block-parallel-parity-split-4KiB: b >= 1), and C (parity-split-mix-4KiB: b3 >= 1, b1 >= 1) of proof.md are perfectly correct and perfectly private at w = 32768, their per-server quantities and client gate counts match proof.md and costs.py, and their nominated direct sum 1*ZO35D21 + 1*PSmix_100796748_63508963 achieves exact scores (W, S, C, L, P) = (15982461686120, 199999999934464, 15528551743527, 72900916892987, 2290855767801856) at n = 10^14.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,87 @@
         "size": "1e14",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "fd-table+parity-split",
+          "variant": "zo-colex-drop-p0-4KiB+parity-split-mix-4KiB",
+          "params": "Theorem A (zo-colex-drop-p0-4KiB): odd integer D = 2*r + 1 >= 5, integer m with D + r <= m <= 2*D, w = 32768; Theorem B (block-parallel-parity-split-4KiB): integer b >= 1, w = 32768; Theorem C (parity-split-mix-4KiB): integers b3 >= 1, b1 >= 1, w = 32768",
+          "costs_sha256": "d3aedfabe0adc37f03e4f89be44a3a09c916e0dbd720fd75610b8e68e0421af4",
           "headline_point": {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "ZO35D21",
+            "n0": "76020429619200",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "174798583365632",
+              "208791332",
+              "208791332",
+              "6841674366976",
+              "453909942630",
+              "2074341228675072",
+              "35",
+              "6841674366976"
             ],
-            "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
-            ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "9887",
+            "gr": "27385468300359",
             "kc": "p",
-            "kp": "p"
+            "kp": "p",
+            "s2": [
+              "174798583365632",
+              "208791332",
+              "208791332",
+              "6841674366976",
+              "453909942630",
+              "2074341228675072",
+              "35",
+              "6841674366976"
+            ]
+          },
+          "headline_point_y": {
+            "id": "PSmix_100796748_63508963",
+            "n0": "23979570429952",
+            "s1": [
+              "25201416568832",
+              "265102459",
+              "265102459",
+              "8686877376512",
+              "2",
+              "16514539192320",
+              "4",
+              "8686877376512"
+            ],
+            "gq": "196",
+            "gr": "45515448582145",
+            "kc": "p",
+            "kp": "p",
+            "s2": [
+              "25201416568832",
+              "265102459",
+              "265102459",
+              "8686877376512",
+              "2",
+              "16514539192320",
+              "4",
+              "8686877376512"
+            ]
           },
           "conversion": {
-            "kind": "pad",
-            "x": "m41D11",
-            "y": "",
+            "kind": "direct_sum",
+            "x": "ZO35D21",
+            "y": "PSmix_100796748_63508963",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "28252241961",
-            "S": "72057594037927936",
-            "C": "28252241961",
-            "L": "113009841345",
-            "P": "862977452798115840"
+            "W": "15982461686120",
+            "S": "199999999934464",
+            "C": "15528551743527",
+            "L": "72900916892987",
+            "P": "2290855767801856"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 28252241961 at n = 10^14 (pad of m41D11).",
+      "statement": "Server work W = 15982461686120 at n = 10^14 (direct_sum 1*ZO35D21 + 1*PSmix_100796748_63508963).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "15982461686120",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +103,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 72057594037927936 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server storage S = 199999999934464 bits at n = 10^14 (direct_sum 1*ZO35D21 + 1*PSmix_100796748_63508963).",
       "score": {
-        "numerator": "72057594037927936",
+        "numerator": "199999999934464",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +114,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 28252241961 bits at n = 10^14 (pad of m41D11).",
+      "statement": "Per-server communication C = 15528551743527 bits at n = 10^14 (direct_sum 1*ZO35D21 + 1*PSmix_100796748_63508963).",
       "score": {
-        "numerator": "28252241961",
+        "numerator": "15528551743527",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +125,9 @@
       ]
     },
     {
-      "statement": "Client work L = 113009841345 gates at n = 10^14 (pad of m41D11).",
+      "statement": "Client work L = 72900916892987 gates at n = 10^14 (direct_sum 1*ZO35D21 + 1*PSmix_100796748_63508963).",
       "score": {
-        "numerator": "113009841345",
+        "numerator": "72900916892987",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +136,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 862977452798115840 units at n = 10^14 (pad of m41D11).",
+      "statement": "Preprocessing P = 2290855767801856 units at n = 10^14 (direct_sum 1*ZO35D21 + 1*PSmix_100796748_63508963).",
       "score": {
-        "numerator": "862977452798115840",
+        "numerator": "2290855767801856",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +151,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() verifying Theorem A (Z_zo, GA_zo DIFF=0/dead=0/singleton Phase 3 across 10 cases (7,5)..(14,7) and (13,9), q=1^m distinct-block witnesses, G_beta_zo_drop_p0 across 9 cases, exhaustive 100%-input unranker verification + 16/16 rule-level branch coverage + invariants I1-I3, end-to-end 2-server PIR simulations), Theorem B (G_div3(1..20), P3(b), P1(b)), and Theorem C (PSmix end-to-end 2-server PIR), and emit all 10 native points and 3 nominated direct sums for k = 14.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +194,75 @@
         "k": 14,
         "pts": [
           {
-            "id": "m41D11",
-            "n0": "103529249767424",
+            "id": "ZO35D21",
+            "n0": "76020429619200",
             "s1": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
+              "174798583365632",
+              "208791332",
+              "208791332",
+              "6841674366976",
+              "453909942630",
+              "2074341228675072",
+              "35",
+              "6841674366976"
             ],
-            "s2": [
-              "72057594037927936",
-              "862190",
-              "862190",
-              "28252241920",
-              "41",
-              "790919858760187904",
-              "41",
-              "28252241920"
-            ],
-            "gq": "11520",
-            "gr": "113009829825",
+            "gq": "9887",
+            "gr": "27385468300359",
             "kc": "p",
-            "kp": "p"
+            "kp": "p",
+            "s2": [
+              "174798583365632",
+              "208791332",
+              "208791332",
+              "6841674366976",
+              "453909942630",
+              "2074341228675072",
+              "35",
+              "6841674366976"
+            ]
+          },
+          {
+            "id": "PSmix_100796748_63508963",
+            "n0": "23979570429952",
+            "s1": [
+              "25201416568832",
+              "265102459",
+              "265102459",
+              "8686877376512",
+              "2",
+              "16514539192320",
+              "4",
+              "8686877376512"
+            ],
+            "gq": "196",
+            "gr": "45515448582145",
+            "kc": "p",
+            "kp": "p",
+            "s2": [
+              "25201416568832",
+              "265102459",
+              "265102459",
+              "8686877376512",
+              "2",
+              "16514539192320",
+              "4",
+              "8686877376512"
+            ]
           }
         ],
         "conversion": {
-          "kind": "pad",
-          "x": "m41D11",
-          "y": "",
+          "kind": "direct_sum",
+          "x": "ZO35D21",
           "a": "1",
+          "y": "PSmix_100796748_63508963",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "28252241961",
-          "S": "72057594037927936",
-          "C": "28252241961",
-          "L": "113009841345",
-          "P": "862977452798115840"
+          "W": "15982461686120",
+          "S": "199999999934464",
+          "C": "15528551743527",
+          "L": "72900916892987",
+          "P": "2290855767801856"
         }
       }
     }
